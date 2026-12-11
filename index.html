@@ -18,9 +18,8 @@ body{background:var(--page);color:var(--ink);font-family:'Rajdhani',system-ui,'S
 #hud b{color:var(--ye)}
 #wrap{position:relative;flex:1;min-height:0;display:flex;justify-content:center;background:#05020f}
 canvas{height:100%;max-width:100%;aspect-ratio:2/3;touch-action:none;display:block}
-#tt{position:absolute;top:8px;left:8px;right:8px;padding:6px 10px;border-radius:10px;font-size:16px;display:none;background:#000d;border:2px solid var(--li);pointer-events:none}
+#tt{height:62px;flex:none;overflow:auto;padding:4px 10px;font-size:15px;line-height:1.2;background:#000;border-top:2px solid var(--li)}
 #tt.bad{border-color:var(--mg)}
-#tt.on{display:block}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;background:radial-gradient(circle at 20% 0,#4a0a73ee,transparent 60%),#0b0620f2;overflow:auto}
 #ov:empty{display:none}
 .ttl{font-family:'Bungee',Impact,sans-serif;font-size:clamp(28px,8vw,46px);line-height:1;background:linear-gradient(90deg,var(--cy),var(--mg),var(--ye),var(--li));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--mg));animation:hue 5s linear infinite}
@@ -36,7 +35,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-off
 input[type=text]{font:inherit;font-weight:700;padding:10px;border-radius:10px;border:3px solid var(--cy);background:#1a0b3d;color:#fff;width:100%;min-height:46px}
 .row{display:flex;gap:8px;justify-content:center;margin:8px 0;flex-wrap:wrap}
 .av[aria-pressed="true"]{background:var(--mg);border-color:#fff}
-#ult{border-radius:0;border-width:3px 0 0;width:100%;background:linear-gradient(90deg,var(--mg),var(--or));font-family:'Bungee',Impact,sans-serif;font-size:15px}
+#ctl{display:flex;flex:none}
+#ctl button{flex:1;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#fire{background:#005f8f;font-family:'Bungee',Impact,sans-serif;font-size:17px;min-height:64px}
+#pz{min-height:30px;padding:0 10px;border-width:2px;font-size:15px}
+.rev{text-align:left;font-size:16px;padding-left:20px}
+#ult{background:linear-gradient(90deg,var(--mg),var(--or));font-family:'Bungee',Impact,sans-serif;font-size:15px}
 #ult.rdy{animation:pul .6s infinite alternate}
 @keyframes pul{to{filter:brightness(1.4)}}
 .sm{font-size:14px;opacity:.85}
@@ -45,9 +49,10 @@ input[type=text]{font:inherit;font-weight:700;padding:10px;border-radius:10px;bo
 </head>
 <body>
 <div id="app">
-  <div id="hud"><span id="hn"></span><span id="hh"></span><span id="hl"></span><span id="ht"></span><span id="hs"></span></div>
-  <div id="wrap"><canvas id="cv" width="480" height="720" aria-label="Campo de juego: interior del cuerpo"></canvas><div id="tt" role="status"></div><div id="ov"></div></div>
-  <button id="ult" disabled>🗝️ LLAVE MAESTRA 0/8</button>
+  <div id="hud"><span id="hn"></span><span id="hh"></span><span id="hl"></span><span id="ht"></span><span id="hs"></span><button id="pz">⏸ Pausa</button></div>
+  <div id="wrap"><canvas id="cv" width="480" height="720" aria-label="Campo de juego: interior del cuerpo"></canvas><div id="ov"></div></div>
+  <div id="tt" role="status"></div>
+  <div id="ctl"><button id="fire">🔥 DISPARAR</button><button id="ult" disabled>🗝️ LLAVE MAESTRA 0/8</button></div>
 </div>
 <script>
 const $=s=>document.querySelector(s),cv=$('#cv'),c=cv.getContext('2d'),W=480,H=720;
@@ -78,6 +83,7 @@ const LV=[
  ['La tipo 1 aparece por comer dulces',0,'El azúcar no causa la tipo 1.'],
  ['La tipo 2 solo existe en abuelitos',0,'Aparece cada vez más en jóvenes, aunque es poco habitual antes de la pubertad.'],
  ['La tipo 1 se quita comiendo menos dulces',0,'No se quita así: necesita acompañamiento médico.'],
+ ['La diabetes tipo 1 es culpa de quien la tiene',0,'No es culpa de nadie: las defensas del cuerpo atacan las células que fabrican insulina.'],
  ['Hay más de un tipo de diabetes',1,'Las más conocidas son la tipo 1 y la tipo 2.']]},
 {t:'Escuela: caza de mitos',boss:'EL APAGÓN III',cd:[
  ['La diabetes se contagia con un estornudo',0,'Ninguna diabetes se contagia.'],
@@ -91,6 +97,8 @@ const LV=[
  ['Entender la diabetes ayuda a no dejar a nadie fuera',1,'Ese es el mensaje del caso.']]},
 {t:'Alerta: señales y apoyo',boss:'EL GRAN APAGÓN',cd:[
  ['Mucha sed, orinar seguido y cansancio extremo son señales de alerta',1,'Si se repiten, se avisa a un adulto.'],
+ ['Bajar de peso sin querer puede ser una señal de alerta',1,'Avisa a un adulto para que te evalúe un profesional.'],
+ ['Si alguien con diabetes se siente mal, avisa rápido a un adulto',1,'Pedir ayuda a tiempo puede ser muy importante.'],
  ['Si notas señales, avisa a un adulto',1,'No tienes que resolverlo solo.'],
  ['Un profesional de salud es quien evalúa',1,'Solo un profesional puede confirmar.'],
  ['Pedir ayuda es de valientes',1,'Avisar a tiempo cuida a todos.'],
@@ -103,14 +111,22 @@ const COL=['#00e5ff','#ff2d95','#b6ff00','#ffe600'];
 const cells=Array.from({length:22},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(10,34),v:rnd(20,60),c:Math.random()<.5?'#ff2d9530':'#00e5ff22'}));
 
 function ov(h){$('#ov').innerHTML=h}
-function toast(t,good){const e=$('#tt');e.textContent=t;e.className='on'+(good?'':' bad');clearTimeout(ttH);ttH=setTimeout(()=>e.className='',3400)}
+function toast(t,good){const e=$('#tt');e.textContent=t;e.className=good?'':'bad'}
+let firing=false;
+function stopInput(){firing=false;keys={}}
+function pause(title,text){
+  G.st='msg';stopInput();
+  ov('<div><h2>'+title+'</h2><p>'+text+'</p><button class="go" id="ok">'+(title==='Pausa'?'CONTINUAR':'ENTENDIDO')+'</button></div>');
+  $('#ok').onclick=()=>{ov('');G.st='play'};
+}
+function review(){return G.bad.size?'<h2>Repasa</h2><ul class="rev">'+[...G.bad].map(e=>'<li><b>'+(e[1]?'DATO':'MITO')+':</b> '+e[0]+'. '+e[2]+'</li>').join('')+'</ul>':''}
 function setup(){
   ov('<div style="width:100%"><div class="ttl">CASO<br>GLUCOSA</div><div class="tape">MISIÓN INTERIOR · ARCHIVO CLASIFICADO</div>'+
   '<p>Viaja por el interior del cuerpo. <b style="color:var(--mg)">Dispara a los MITOS</b> y <b style="color:var(--li)">atrapa los DATOS verdaderos</b>: ¡no les dispares! Los datos cargan tu luz para vencer al Apagón.</p>'+
   '<input type="text" id="nm" maxlength="14" placeholder="Tu nombre de agente" aria-label="Tu nombre de agente">'+
   '<div class="row" id="avs">'+['🕵️','🕵️‍♀️','🦜','🐿️'].map(a=>'<button class="av" aria-pressed="'+(a===S.av)+'" data-a="'+a+'" style="font-size:26px">'+a+'</button>').join('')+'</div>'+
   '<label class="sm"><input type="checkbox" id="sn" checked> Sonido</label> <label class="sm"><input type="checkbox" id="vb" checked> Vibración</label>'+
-  '<p class="sm">Mover: arrastra el dedo o usa WASD / flechas. Disparas solo. Espacio: Llave Maestra.<br>Juego educativo: no diagnostica ni reemplaza a un profesional de salud.</p>'+
+  '<p class="sm">Mover: arrastra el dedo o usa WASD / flechas. Mantén DISPARAR (o Espacio) para disparar. L: Llave Maestra.<br>Juego educativo: no diagnostica ni reemplaza a un profesional de salud.</p>'+
   '<button class="go" id="st">¡INICIAR MISIÓN!</button></div>');
   document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{S.av=b.dataset.a;document.querySelectorAll('.av').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#st').onclick=()=>{S.name=($('#nm').value.trim()||'Agente').slice(0,14);S.snd=$('#sn').checked?1:0;S.vib=$('#vb').checked?1:0;G={lv:0,sc:0,time:0,st:'menu'};sGood();intro(0)};
@@ -123,23 +139,23 @@ function intro(i){
 function begin(i){
   const L=LV[i];ov('');
   G.q=shuffle(L.cd).concat(shuffle(L.cd).slice(0,3));
-  Object.assign(G,{cards:[],bul:[],fx:[],boss:null,hp:5,ult:0,pw:0,combo:0,spT:1,shT:0,inv:0,ban:{t:2,x:'NIVEL '+(i+1)},fl:0,ok:0,miss:0,lsc:0,st:'play'});
+  Object.assign(G,{cards:[],bul:[],fx:[],boss:null,hp:5,bad:new Set(),ult:0,pw:0,combo:0,spT:1,shT:0,inv:0,ban:{t:2,x:'NIVEL '+(i+1)},fl:0,ok:0,miss:0,lsc:0,st:'play'});
   P.x=P.tx=240;P.y=P.ty=600;toast('Lee cada tarjeta: ¡mitos, fuera! ¡datos, a salvo!',true);
 }
 function spawnCard(e,x,y){
-  G.cards.push({x:x??rnd(10,W-230),y:y??-90,w:220,h:84,t:e[0],v:e[1],ex:e[2],hp:e[1]?3:(G.lv>=2?3:2),vy:52+G.lv*12+rnd(0,14),col:COL[Math.floor(Math.random()*4)],ph:rnd(0,6),f:0});
+  G.cards.push({e,x:x??rnd(10,W-290),y:y??-40,w:280,h:118,t:e[0],v:e[1],ex:e[2],hp:e[1]?3:(G.lv>=2?3:2),vy:30+G.lv*6+rnd(0,6),col:COL[Math.floor(Math.random()*4)],ph:rnd(0,6),f:0});
 }
 function boom(x,y,col,n=16){for(let i=0;i<n;i++)G.fx.push({x,y,vx:rnd(-190,190),vy:rnd(-190,190),l:rnd(.3,.8),col,r:rnd(2,6)})}
-function hurt(msg){
-  if(G.inv>0)return;G.hp--;G.inv=1.2;G.fl=.25;sBad();vib([120,60,120]);boom(P.x,P.y,'#ff3b3b',14);combo0();
-  toast(msg,false);if(G.hp<=0)over();
+function hurt(msg,e){
+  G.bad.add(e);if(G.inv>0)return;G.hp--;G.inv=1.2;G.fl=.25;sBad();vib([120,60,120]);boom(P.x,P.y,'#ff3b3b',14);combo0();
+  toast(msg,false);if(G.hp<=0)over();else pause('Un mito',msg);
 }
 const combo0=()=>{G.combo=0};
 function addSc(n){const m=1+Math.min(G.combo,8)*.25;const v=Math.round(n*m);G.sc+=v;G.lsc+=v}
 function killCard(k,byUlt){
   G.cards=G.cards.filter(z=>z!==k);boom(k.x+k.w/2,k.y+k.h/2,k.v?'#ffe600':'#ff2d95',18);
   if(!k.v){G.combo++;G.ok++;addSc(100);G.ult=Math.min(8,G.ult+1);if(!byUlt){sGood();vib(30);toast('✔ MITO DESMENTIDO: '+k.ex,true)}}
-  else{combo0();G.sc=Math.max(0,G.sc-80);sBad();vib([80,40,80]);toast('⚠ ¡Era un DATO verdadero! '+k.ex,false)}
+  else{combo0();G.sc=Math.max(0,G.sc-80);sBad();vib([80,40,80]);G.bad.add(k.e);toast('⚠ ¡Era un DATO verdadero! '+k.ex,false);pause('Era un dato verdadero','«'+k.t+'». '+k.ex)}
 }
 function ultimate(){
   if(!G||G.st!=='play'||G.ult<8)return;G.ult=0;G.fl=.4;snd(220,.4,'sawtooth');vib([60,40,200]);
@@ -148,12 +164,12 @@ function ultimate(){
 }
 function over(){
   G.st='over';sBad();vib([300]);
-  ov('<div><div style="font-size:56px">🌫️</div><h2>El Apagón ganó esta vez</h2><p>Cada intento te enseña algo. Vuelve con más energía.</p><button class="go" id="rt">REINTENTAR NIVEL</button></div>');
+  ov('<div><div style="font-size:56px">🌫️</div><h2>El Apagón ganó esta vez</h2><p>Cada intento te enseña algo. Vuelve con más energía.</p>'+review()+'<button class="go" id="rt">REINTENTAR NIVEL</button></div>');
   $('#rt').onclick=()=>{G.sc-=G.lsc;begin(G.lv)};
 }
 function levelWin(){
   G.st='res';sWin();vib([80,40,80,40,250]);const stars=G.hp>=4?3:G.hp>=2?2:1;G.sc+=1000;
-  ov('<div><div style="font-size:56px">🎉</div><h2>¡Nivel '+(G.lv+1)+' superado!</h2><p style="font-size:32px">'+'⭐'.repeat(stars)+'☆'.repeat(3-stars)+'</p><p>Mitos desmentidos: <b>'+G.ok+'</b> · Energía restante: '+'❤️'.repeat(G.hp)+'</p><p>Puntos: <b style="color:var(--ye)">'+G.sc+'</b></p><button class="go" id="nx">'+(G.lv<3?'SIGUIENTE NIVEL':'VER CREDENCIAL')+'</button></div>');
+  ov('<div><div style="font-size:56px">🎉</div><h2>¡Nivel '+(G.lv+1)+' superado!</h2><p style="font-size:32px">'+'⭐'.repeat(stars)+'☆'.repeat(3-stars)+'</p><p>Mitos desmentidos: <b>'+G.ok+'</b> · Energía restante: '+'❤️'.repeat(G.hp)+'</p><p>Puntos: <b style="color:var(--ye)">'+G.sc+'</b></p>'+review()+'<button class="go" id="nx">'+(G.lv<3?'SIGUIENTE NIVEL':'VER CREDENCIAL')+'</button></div>');
   $('#nx').onclick=()=>G.lv<3?intro(G.lv+1):final();
 }
 function final(){
@@ -171,29 +187,30 @@ function update(dt){
   if(keys.ArrowLeft||keys.a)P.tx-=sp;if(keys.ArrowRight||keys.d)P.tx+=sp;if(keys.ArrowUp||keys.w)P.ty-=sp;if(keys.ArrowDown||keys.s)P.ty+=sp;
   P.tx=Math.max(26,Math.min(W-26,P.tx));P.ty=Math.max(H*.45,Math.min(H-36,P.ty));
   const k=Math.min(1,14*dt);P.x+=(P.tx-P.x)*k;P.y+=(P.ty-P.y)*k;
-  G.shT-=dt;if(G.shT<=0){G.shT=G.pw>0?.13:.22;const p=G.pw>0;G.bul.push({x:P.x,y:P.y-24,p});if(p){G.bul.push({x:P.x-14,y:P.y-18,p});G.bul.push({x:P.x+14,y:P.y-18,p})}}
+  G.shT-=dt;if((firing||keys[' '])&&G.shT<=0){G.shT=G.pw>0?.13:.22;const p=G.pw>0;G.bul.push({x:P.x,y:P.y-24,p});if(p){G.bul.push({x:P.x-14,y:P.y-18,p});G.bul.push({x:P.x+14,y:P.y-18,p})}}
   G.bul.forEach(b=>b.y-=660*dt);G.bul=G.bul.filter(b=>b.y>-20);
   if(!G.boss){
     G.spT-=dt;
-    if(G.q.length&&G.cards.length<3&&G.spT<=0){spawnCard(G.q.shift());G.spT=Math.max(.9,2.1-G.lv*.2)}
+    if(G.q.length&&G.cards.length<2&&G.cards.every(k=>k.y>130)&&G.spT<=0){spawnCard(G.q.shift());G.spT=Math.max(.9,2.1-G.lv*.2)}
     if(!G.q.length&&!G.cards.length){G.boss={x:240,y:120,hp:14+G.lv*6,mx:14+G.lv*6,dir:1,t:1.2,r:64};G.ban={t:2.4,x:LV[G.lv].boss};G.shake=.5;snd(90,.5,'sawtooth');toast('¡JEFE! Atrapa DATOS verdaderos para cargar tu luz y herirlo.',true)}
   }else{
     const B=G.boss;B.x+=B.dir*(90+G.lv*20)*dt;if(B.x>W-90)B.dir=-1;if(B.x<90)B.dir=1;
-    B.t-=dt;if(B.t<=0){B.t=Math.max(1.3,2.5-G.lv*.25);const pool=LV[G.lv].cd,wantT=Math.random()<.35,l=pool.filter(e=>!!e[1]===wantT);spawnCard(l[Math.floor(Math.random()*l.length)],Math.max(10,Math.min(W-230,B.x-110)),B.y+30)}
+    B.t-=dt;if(B.t<=0&&G.cards.length<2&&G.cards.every(k=>k.y>B.y+160)){B.t=Math.max(1.3,2.5-G.lv*.25);const pool=LV[G.lv].cd,wantT=Math.random()<.35,l=pool.filter(e=>!!e[1]===wantT);spawnCard(l[Math.floor(Math.random()*l.length)],Math.max(10,Math.min(W-290,B.x-140)),B.y+30)}
     if(B.hp<=0){boom(B.x,B.y,'#ffe600',70);levelWin();return}
   }
   for(const b of G.bul){
     if(G.boss&&Math.hypot(b.x-G.boss.x,b.y-G.boss.y)<G.boss.r){G.boss.hp-=b.p?1.2:.3;b.y=-99;boom(b.x,b.y+99,'#00e5ff',3)}
-    for(const k of G.cards)if(b.x>k.x&&b.x<k.x+k.w&&b.y<k.y+k.h&&b.y>k.y){k.hp--;k.f=.1;b.y=-99;if(k.hp<=0)killCard(k)}
+    for(const k of G.cards)if(G.st==='play'&&k.y>=40&&b.y>0&&b.x>k.x&&b.x<k.x+k.w&&b.y<k.y+k.h&&b.y>k.y){k.hp--;k.f=.1;b.y=-99;if(k.hp<=0)killCard(k)}
   }
   for(const k of [...G.cards]){
+    if(G.st!=='play')break;
     k.y+=k.vy*dt;k.x+=Math.sin(G.time*1.5+k.ph)*26*dt;k.f=Math.max(0,k.f-dt);k.x=Math.max(4,Math.min(W-k.w-4,k.x));
     const hit=Math.abs(P.x-(k.x+k.w/2))<k.w/2+14&&Math.abs(P.y-(k.y+k.h/2))<k.h/2+20;
     if(hit){
       G.cards=G.cards.filter(z=>z!==k);
       if(k.v){G.pw=7;G.combo++;addSc(150);sGood();vib(40);boom(P.x,P.y,'#b6ff00',16);toast('✔ DATO ATRAPADO: '+k.ex+' ¡Luz de verdad activada!',true)}
-      else hurt('✖ ¡Un mito te golpeó! '+k.ex);
-    }else if(k.y>H){G.cards=G.cards.filter(z=>z!==k);if(!k.v){G.miss++;hurt('Se coló un mito: '+k.ex)}}
+      else hurt('✖ ¡Un mito te golpeó! «'+k.t+'». '+k.ex,k.e);
+    }else if(k.y>H){G.cards=G.cards.filter(z=>z!==k);if(!k.v){G.miss++;hurt('Se coló un mito: «'+k.t+'». '+k.ex,k.e)}}
   }
   G.fx.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.l-=dt});G.fx=G.fx.filter(f=>f.l>0);
   cells.forEach(e=>{e.y+=e.v*dt;if(e.y>H+40){e.y=-40;e.x=rnd(0,W)}});
@@ -209,8 +226,8 @@ function draw(){
     c.fillStyle='#000a';c.fillRect(60,18,W-120,12);c.fillStyle=G.pw>0?'#b6ff00':'#ff2d95';c.fillRect(60,18,(W-120)*Math.max(0,B.hp)/B.mx,12)}
   for(const k of G.cards){
     c.save();c.shadowBlur=16;c.shadowColor=k.col;c.fillStyle=k.f>0?'#fff':'rgba(12,6,44,.94)';rr(k.x,k.y,k.w,k.h,12);c.fill();c.strokeStyle=k.col;c.lineWidth=3;c.stroke();c.restore();
-    c.fillStyle=k.col;c.font='700 11px Rajdhani,sans-serif';c.textAlign='left';c.fillText('NOTICIA',k.x+10,k.y+15);
-    c.fillStyle=k.f>0?'#000':'#fff';c.font='700 16px Rajdhani,sans-serif';wrap(k.t,k.w-20).slice(0,3).forEach((l,i)=>c.fillText(l,k.x+10,k.y+34+i*19));
+    c.fillStyle=k.col;c.font='700 13px Rajdhani,sans-serif';c.textAlign='left';c.fillText('NOTICIA',k.x+10,k.y+15);
+    c.fillStyle=k.f>0?'#000':'#fff';c.font='700 21px Rajdhani,sans-serif';wrap(k.t,k.w-20).slice(0,4).forEach((l,i)=>c.fillText(l,k.x+10,k.y+40+i*23));
   }
   for(const b of G.bul){c.save();c.shadowBlur=12;c.shadowColor=b.p?'#b6ff00':'#00e5ff';c.fillStyle=b.p?'#b6ff00':'#00e5ff';c.fillRect(b.x-2,b.y-10,4,16);c.restore()}
   if(G.inv<=0||Math.floor(G.inv*12)%2){
@@ -234,9 +251,13 @@ function loop(ts){
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);mv(e)});
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mv(e)});
 function mv(e){const b=cv.getBoundingClientRect();P.tx=(e.clientX-b.left)*W/b.width;P.ty=(e.clientY-b.top)*H/b.height-50}
-window.addEventListener('keydown',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=1;if(e.code==='Space'){e.preventDefault();ultimate()}});
+window.addEventListener('keydown',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=1;if(e.code==='Space')e.preventDefault();if(e.key.toLowerCase()==='l')ultimate()});
 window.addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=0});
 $('#ult').onclick=ultimate;
+$('#fire').addEventListener('pointerdown',e=>{e.preventDefault();firing=true});
+['pointerup','pointercancel','pointerleave'].forEach(n=>$('#fire').addEventListener(n,()=>firing=false));
+$('#fire').addEventListener('contextmenu',e=>e.preventDefault());
+$('#pz').onclick=()=>{if(G&&G.st==='play')pause('Pausa','El juego está detenido.')};
 setup();requestAnimationFrame(loop);
 </script>
 </body>
