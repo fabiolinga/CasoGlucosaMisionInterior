@@ -20,8 +20,10 @@ body{background:var(--page);color:var(--ink);font-family:'Rajdhani',system-ui,'S
 canvas{height:100%;max-width:100%;aspect-ratio:2/3;touch-action:none;display:block}
 #tt{height:62px;flex:none;overflow:auto;padding:4px 10px;font-size:15px;line-height:1.2;background:#000;border-top:2px solid var(--li)}
 #tt.bad{border-color:var(--mg)}
-#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;background:radial-gradient(circle at 20% 0,#4a0a73ee,transparent 60%),#0b0620f2;overflow:auto}
+#ov{position:absolute;inset:0;display:flex;text-align:center;padding:14px;background:radial-gradient(circle at 20% 0,#4a0a73ee,transparent 60%),#0b0620f2;overflow:auto}
 #ov:empty{display:none}
+#ov>div{margin:auto;max-width:100%}
+#app:has(#ov:not(:empty)) :is(#tt,#ctl,#pz){display:none}
 .ttl{font-family:'Bungee',Impact,sans-serif;font-size:clamp(28px,8vw,46px);line-height:1;background:linear-gradient(90deg,var(--cy),var(--mg),var(--ye),var(--li));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--mg));animation:hue 5s linear infinite}
 @keyframes hue{to{filter:drop-shadow(0 0 10px var(--cy)) hue-rotate(360deg)}}
 h2{font-family:'Bungee',Impact,sans-serif;font-size:20px;color:var(--ye);margin:8px 0}
